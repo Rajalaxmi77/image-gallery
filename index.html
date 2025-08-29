@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Gallery</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f8f8f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .gallery-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .arrow {
+      font-size: 2rem;
+      cursor: pointer;
+      user-select: none;
+      color: #333;
+      padding: 10px;
+      border-radius: 50%;
+      transition: background 0.3s;
+    }
+
+    .arrow:hover {
+      background: #ddd;
+    }
+
+    .full-img {
+      position: relative;
+      display: inline-block;
+      width: 600px;
+    }
+
+    .full-img img {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0);
+      border-radius: 10px;
+      transition: background 0.3s ease;
+    }
+
+    button {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      padding: 5px 15px;
+      border: none;
+      border-radius: 5px;
+      background: #333;
+      color: white;
+      cursor: pointer;
+    }
+
+    .thumb-bar {
+      margin-top: 15px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .thumb-bar img {
+      width: 100px;
+      height: 70px;
+      object-fit: cover;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: transform 0.3s;
+    }
+
+    .thumb-bar img:hover {
+      transform: scale(1.1);
+    }
+    .thumb-bar img.active {
+  border: 3px solid #333;
+}
+
+  </style>
+</head>
+<body>
+  <h1>Image Gallery Example</h1>
+
+  <div class="gallery-container">
+    <span class="arrow left">◀</span>
+    <div class="full-img">
+      <img class="displayed-img" src="https://picsum.photos/id/237/600/400" alt="Cute dog image" />
+      <div class="overlay"></div>
+      <button class="dark">Darken</button>
+    </div>
+    <span class="arrow right">▶</span>
+  </div>
+
+  <div class="thumb-bar"></div>
+
+  <script>
+    const displayedImg = document.querySelector('.displayed-img');
+    const thumbBar = document.querySelector('.thumb-bar');
+    const btn = document.querySelector('button');
+    const overlay = document.querySelector('.overlay');
+    const leftArrow = document.querySelector('.arrow.left');
+    const rightArrow = document.querySelector('.arrow.right');
+
+    // Online images
+    const imageFiles = [
+      "https://picsum.photos/id/237/600/400", 
+      "https://picsum.photos/id/238/600/400", 
+      "https://picsum.photos/id/239/600/400", 
+      "https://picsum.photos/id/240/600/400", 
+      "https://picsum.photos/id/241/600/400"
+    ];
+
+    // Alt text
+    const altText = {
+      "https://picsum.photos/id/237/600/400": "Cute dog image",
+      "https://picsum.photos/id/238/600/400": "Scenic view 1",
+      "https://picsum.photos/id/239/600/400": "Scenic view 2",
+      "https://picsum.photos/id/240/600/400": "Scenic view 3",
+      "https://picsum.photos/id/241/600/400": "Scenic view 4"
+    };
+
+    let currentIndex = 0; // Track current image
+
+    // Function to update main image
+    function updateImage(index) {
+      displayedImg.setAttribute('src', imageFiles[index]);
+      displayedImg.setAttribute('alt', altText[imageFiles[index]]);
+      currentIndex = index;
+    }
+
+    // Loop through images for thumbnails
+    imageFiles.forEach((file, index) => {
+      const newImage = document.createElement('img');
+      newImage.setAttribute('src', file);
+      newImage.setAttribute('alt', altText[file]);
+      thumbBar.appendChild(newImage);
+
+      // Thumbnail click
+      newImage.addEventListener('click', () => updateImage(index));
+    });
+
+    // Arrows
+    leftArrow.addEventListener('click', () => {
+      let newIndex = (currentIndex - 1 + imageFiles.length) % imageFiles.length;
+      updateImage(newIndex);
+    });
+
+    rightArrow.addEventListener('click', () => {
+      let newIndex = (currentIndex + 1) % imageFiles.length;
+      updateImage(newIndex);
+    });
+
+    // Darken/Lighten toggle
+    btn.addEventListener('click', () => {
+      if (btn.textContent === 'Darken') {
+        overlay.style.backgroundColor = 'rgba(0,0,0,0.5)';
+        btn.textContent = 'Lighten';
+      } else {
+        overlay.style.backgroundColor = 'rgba(0,0,0,0)';
+        btn.textContent = 'Darken';
+      }
+    });
+    function updateImage(index) {
+  displayedImg.src = imageFiles[index];
+  displayedImg.alt = altText[imageFiles[index]];
+  currentIndex = index;
+
+  document.querySelectorAll('.thumb-bar img').forEach((img, i) => {
+    img.classList.toggle('active', i === index);
+  });
+}
+
+  </script>
+</body>
+</html>
